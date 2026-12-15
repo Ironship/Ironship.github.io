@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WoW Addons — Aryo · Ironship</title>
+<meta name="description" content="World of Warcraft addons by Aryo (Ironship): DoesItDiePlus combat HUD, the gamepad-first Pad Suite, QuestWordHunter, ClassicConsoleGamepadUI and small quality-of-life addons.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/pixelify-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="index.html" aria-label="Aryo — home"><img src="assets/favicon.svg" alt="" width="34" height="34"><span class="brand-text"><span class="brand-name">Aryo</span><span class="brand-sub">IRONSHIP</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+    <nav aria-label="Main navigation"><ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li><li><a href="apps.html">Apps</a></li><li><a href="wow.html" aria-current="page">WoW Addons</a></li><li><a href="about.html">About</a></li>
+    </ul></nav>
+    <a class="btn btn-sm btn-primary nav-cta" href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow violet">WoW: Forever · Classic · Retail</p>
+      <h1>Addons that <span class="hl-violet">respect your time</span></h1>
+      <p class="lead">Gamepad-first windows, combat prediction you can read at a glance, and tools that turn playing into learning. Real in-game screenshots first; faithful UI mocks where a screenshot would give nothing away.</p>
+      <div class="head-meta">
+        <span class="tag violet">Lua</span><span class="tag amber">Pixel-art UI sets</span><span class="tag mint">Gamepad ready</span><span class="tag sky">Forever · Classic · Retail</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DOESITDIEPLUS ============ -->
+  <section class="container" aria-labelledby="dip-title">
+    <article class="feature-panel reveal" id="doesitdieplus">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow violet">Combat HUD suite · ★ 3</p>
+          <h2 id="dip-title">DoesItDiePlus</h2>
+          <p class="lead">Formerly Useful Plates and Tooltips. A modular combat HUD on top of the original Does It Die: know whether your DoTs will finish the target — before you cast the finisher.</p>
+          <div class="tags"><span class="tag violet">Lua</span><span class="tag amber">16-bit pixel style</span><span class="tag mint">ElvUI · Bartender · gamepad bars</span></div>
+        </div>
+        <span class="status-pill amber">Active development</span>
+      </div>
+
+      <figure class="wide-shot">
+        <div class="pixel-window">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">doesitdieplus — hero banner</span><span class="win-meta">real banner</span></div>
+          <div class="win-body"><img src="assets/shots/dip/upt-hero.webp" width="1068" height="348" alt="DoesItDiePlus banner with a skull kill marker, prediction bars in red, orange, green and purple, and pixel-art icons." loading="lazy"></div>
+        </div>
+      </figure>
+
+      <div class="dip-gallery">
+        <figure>
+          <img src="assets/shots/dip/upt-gamepad.webp" width="936" height="258" alt="Gamepad compatibility banner: heals and shields, glow and trackers, working with ElvUI, DaylightUI and Platynator." loading="lazy">
+          <figcaption>Gamepad-ready — heals, shields, glow &amp; trackers on any bar setup</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shots/dip/upt-artstyles.webp" width="840" height="222" alt="Art-style showcase comparing Stylized 2D icons with Pixel Art (16-bit) icons, switchable live in /upt profiles." loading="lazy">
+          <figcaption>Switch art styles live — 2D / Pixel / Classic profiles</figcaption>
+        </figure>
+      </div>
+
+      <div class="detail-cols">
+        <div>
+          <h3>What it predicts</h3>
+          <ul class="check-list violet">
+            <li><strong>Cast &amp; channel prediction</strong> — damage markers on target, focus, party, raid and nameplates; spell-power and talent aware, with per-cost efficiency modes.</li>
+            <li><strong>DoTs, bleeds &amp; poisons</strong> — remaining-damage segments and will-kill skulls, with 77 built-in bar patterns.</li>
+            <li><strong>Shields &amp; incoming heals</strong> — absorb amounts and heal projection, including food/drink estimates.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mint">How it feels</h3>
+          <ul class="check-list mint">
+            <li><strong>Action-bar numbers</strong> — predicted damage, healing and absorbs right on your buttons, plus efficiency lines in tooltips.</li>
+            <li><strong>Trigger glow</strong> — buttons light up exactly when an Execute, dispel or lethal blow is available.</li>
+            <li><strong>Every module independent</strong> — toggle and tune everything live from <strong>/upt</strong>; nothing fights your other addons.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <a class="btn btn-primary" href="https://github.com/Ironship/UsefulPlatesAndTooltips" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ PAD SUITE ============ -->
+  <section class="container" aria-labelledby="pad-title">
+    <article class="feature-panel reveal" id="pad-suite" style="margin-top:44px">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">PadBag · PadBank · PadMail</p>
+          <h2 id="pad-title">The Pad Suite</h2>
+          <p class="lead">Blizzard's bags, bank and mailbox were not built for a controller — so I rebuilt all three. One shared architecture, one set of controls, zero taint, full mouse + keyboard support.</p>
+          <div class="tags"><span class="tag amber">Lua</span><span class="tag mint">Gamepad-first</span><span class="tag sky">12 locales</span><span class="tag violet">Cross-alt caches</span></div>
+        </div>
+        <span class="status-pill">Forever · Classic · Retail</span>
+      </div>
+      <p class="panel-sub">Screens below are faithful UI mocks built from the addons' real layouts — the shipped addons look the same in game. Controller hints (A / X / B / LB / RB) are part of the design, not decoration.</p>
+
+      <div class="pad-grid">
+        <article class="pad-card">
+          <div class="pad-media"><div class="pixel-window"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">PadBag — bags</span><span class="win-meta">mock</span></div><div class="win-body"><img src="assets/shots/padsuite/padbag-mock.webp" width="1200" height="760" alt="Mock of PadBag: category list, item grid with quantities, and an inspector for an axe with damage stats." loading="lazy"></div></div></div>
+          <div class="pad-body">
+            <p class="k">Bags replacement</p><h3>PadBag</h3>
+            <p>Category grouping, instant search, smart sort and an alt-inventory cache. Combat-safe item use — nothing you press mid-fight can lock you out.</p>
+            <div class="link-row"><a class="text-link" href="https://github.com/Ironship/PadBag" target="_blank" rel="noopener noreferrer">Source ↗</a></div>
+          </div>
+        </article>
+
+        <article class="pad-card">
+          <div class="pad-media"><div class="pixel-window"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">PadBank — vault</span><span class="win-meta">mock</span></div><div class="win-body"><img src="assets/shots/padsuite/padbank-mock.webp" width="1200" height="760" alt="Mock of PadBank: Vault/Deposit/Withdraw/Alts tabs, a full item grid and quick batch actions like deposit matching." loading="lazy"></div></div></div>
+          <div class="pad-body">
+            <p class="k" style="color:var(--mint)">Bank replacement</p><h3>PadBank</h3>
+            <p>One window for Classic bank, Character Bank Tabs and Warband Bank: 1-click batch deposit/withdraw, profession transfers and an offline bank you can search anywhere.</p>
+            <div class="link-row"><a class="text-link mint" href="https://github.com/Ironship/PadBank" target="_blank" rel="noopener noreferrer">Source ↗</a></div>
+          </div>
+        </article>
+
+        <article class="pad-card">
+          <div class="pad-media"><div class="pixel-window"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">PadMail — mailbox</span><span class="win-meta">mock</span></div><div class="win-body"><img src="assets/shots/padsuite/padmail-mock.webp" width="1200" height="760" alt="Mock of PadMail: inbox list with unread mail, a letter reader from Khadgar and attachment chips." loading="lazy"></div></div></div>
+          <div class="pad-body">
+            <p class="k" style="color:var(--violet)">Mailbox replacement</p><h3>PadMail</h3>
+            <p>Fast batch looting, an inline mail reader and quick-send tools. Clear a full inbox without ever touching the mouse — or with it, if you prefer.</p>
+            <div class="link-row"><a class="text-link violet" href="https://github.com/Ironship/PadMail" target="_blank" rel="noopener noreferrer">Source ↗</a></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="detail-cols">
+        <div>
+          <h3>Shared DNA</h3>
+          <ul class="check-list">
+            <li><strong>Same controls everywhere</strong> — learn A/X/B/LB/RB once, use it in bags, bank and mail.</li>
+            <li><strong>Batch engines that wait for locks</strong> — restack, deposit and withdraw move whole stacks cleanly instead of fighting item locks.</li>
+            <li><strong>All 12 WoW locales</strong> with live language switching, including Polish and Korean.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mint">They talk to each other</h3>
+          <ul class="check-list mint">
+            <li><strong>PadBankAPI</strong> — right-click / X in bags deposits straight into PadBank.</li>
+            <li><strong>Focus travels</strong> — LT/RT/R3 move gamepad focus between bank and bags without overlap.</li>
+            <li><strong>Offline caches</strong> — search every alt's bags and bank from anywhere, even offline.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ QUESTWORDHUNTER ============ -->
+  <section class="container" aria-labelledby="qwh-title">
+    <article class="feature-panel reveal" id="questwordhunter" style="margin-top:44px">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow mint">Language learning in-game · ★ 4</p>
+          <h2 id="qwh-title">QuestWordHunter</h2>
+          <p class="lead">Quest text you can actually click. Save German words with their quest sentence, mark them New / Learning / Known, and export them to Word Hunter afterwards.</p>
+          <div class="tags"><span class="tag mint">Lua</span><span class="tag amber">German → English</span><span class="tag sky">Controller support</span><span class="tag violet">Built-in dictionary</span></div>
+        </div>
+        <span class="status-pill">On CurseForge</span>
+      </div>
+
+      <div class="qwh-gallery">
+        <figure>
+          <div class="pixel-window"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">Quest reader — “Keine Panzer!”</span><span class="win-meta">in-game</span></div><div class="win-body"><img src="assets/shots/qwh/qwh-quest.webp" width="2560" height="1440" alt="In-game screenshot: a German quest description on the left, the clickable QuestWordHunter reader in the middle with colour-coded words, and a word editor for bereits." loading="lazy"></div></div>
+          <figcaption>Real screenshot — German quest text becomes a clickable vocabulary lesson</figcaption>
+        </figure>
+        <figure>
+          <div class="pixel-window"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">Statistics</span><span class="win-meta">in-game</span></div><div class="win-body"><img src="assets/shots/qwh/qwh-stats.webp" width="2560" height="1440" alt="Statistics window: 328 words, 209 Learning, 98 Known, with most-encountered words listed by quest count." loading="lazy"></div></div>
+          <figcaption>328 words and counting — per-language lists, never mixed</figcaption>
+        </figure>
+      </div>
+
+      <div class="detail-cols">
+        <div>
+          <h3 class="mint">While questing</h3>
+          <ul class="check-list mint">
+            <li><strong>Clickable quest text</strong> with colour underlines for New, Learning, Known and Ignored — progress visible inside the paragraph.</li>
+            <li><strong>Meaning, note, sentence</strong> saved per word; an optional recall check asks 1–5 before revealing the answer.</li>
+            <li><strong>Full controller support</strong> — D-pad between words, LB/RB in the library, triggers for speech when voice packs are loaded.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>After the quest</h3>
+          <ul class="check-list">
+            <li><strong>Built-in quest dictionary</strong> — no separate data addon needed; text seen in your client takes precedence.</li>
+            <li><strong>Imports into Word Hunter</strong> with your meanings, notes and the quest sentence attached.</li>
+            <li><strong>German voiceover packs</strong> built by my own reader tooling — spoken quest text for every expansion.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <a class="btn btn-primary" href="https://www.curseforge.com/wow/addons/questwordhunter" target="_blank" rel="noopener noreferrer">CurseForge ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/Ironship/WordHunterWoW" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+        <a class="text-link mint" href="apps.html#word-hunter">Pairs with Word Hunter ↗</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ CLASSIC CONSOLE ============ -->
+  <section class="container" aria-labelledby="ccg-title">
+    <article class="feature-panel reveal" id="classic-console" style="margin-top:44px">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow sky">WoW Forever gamepad mode · ★ 3</p>
+          <h2 id="ccg-title">ClassicConsoleGamepadUI</h2>
+          <p class="lead">The familiar classic HUD — gryphons, micro-menu and action bars with controller buttons printed on the slots — without giving up mouse and keyboard. The game's own controller controls stay untouched.</p>
+          <div class="tags"><span class="tag sky">Lua</span><span class="tag mint">Compact &amp; classic modes</span><span class="tag amber">On-screen keyboard</span><span class="tag violet">8 locales</span></div>
+        </div>
+        <span class="status-pill amber">Alpha · fast-moving</span>
+      </div>
+      <p class="panel-sub">Blizzard still changes native gamepad behaviour between builds, so this one is early and honest about it. Real screenshots below.</p>
+
+      <div class="ccg-gallery">
+        <figure>
+          <div class="pixel-window"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">Compact mode — best for Xbox pad</span><span class="win-meta">in-game</span></div><div class="win-body"><img src="assets/shots/ccg/ccg-compact.webp" width="1361" height="464" alt="Compact classic HUD in game: an 8-slot action bar with controller buttons, gryphons and bags at the bottom of the screen over grass terrain." loading="lazy"></div></div>
+          <figcaption>Compact mode — eight slots, buttons labelled, gryphons included</figcaption>
+        </figure>
+        <figure>
+          <div class="pixel-window"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">Classic mode — full bars</span><span class="win-meta">in-game</span></div><div class="win-body"><img src="assets/shots/ccg/ccg-classic.webp" width="1975" height="443" alt="Classic mode in game: full 12-slot bars with keyboard keys and controller layers, plus a quest tracker panel." loading="lazy"></div></div>
+          <figcaption>Classic mode — full bars, keyboard keys and controller layers side by side</figcaption>
+        </figure>
+      </div>
+
+      <div class="detail-cols">
+        <div>
+          <h3 class="sky">Both worlds at once</h3>
+          <ul class="check-list">
+            <li><strong>Mouse, keys and pad together</strong> — click, drag and type on classic bars while the controller stays in charge of movement.</li>
+            <li><strong>Keyboard maps to the pad</strong> — optionally mirror your keyboard bars onto controller buttons, macros included.</li>
+            <li><strong>An on-screen keyboard</strong> laid out for chat and the pad, including T9 and a two-set Hangul keyboard.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mint">Yours to arrange</h3>
+          <ul class="check-list mint">
+            <li><strong>Edit Mode placement</strong> for bars, frames, micro-menu and experience bar — remembered per character.</li>
+            <li><strong>50–150% bar scaling</strong>, optional gryphon hiding, and a movable button-hint legend.</li>
+            <li><strong>Easy item deletion</strong> (X, X, A, A) and settings that are themselves controller-friendly.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <a class="btn btn-primary" href="https://github.com/Ironship/ClassicConsoleGamepadUI" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ FISHING COMPANION ============ -->
+  <section class="container" aria-labelledby="fishing-title">
+    <article class="feature-panel reveal" id="fishing-companion" style="margin-top:44px">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Private workshop · UI design study</p>
+          <h2 id="fishing-title">Fishing Companion</h2>
+          <p class="lead">A private-use fishing helper for WoW: Forever — shown here as interface design work, not as a download. It never fishes for you; it helps you see, hear and remember.</p>
+          <div class="tags"><span class="tag">Lua</span><span class="tag amber">Angler Journal</span><span class="tag mint">EN / DE / ES / FR</span></div>
+        </div>
+        <span class="status-pill amber">Private use only</span>
+      </div>
+      <p class="panel-sub">Screenshots are rendered from a standalone HTML mock that mirrors the addon's real layout and strings — the same technique I use for Pad Suite previews. The source stays public as a backup; the addon is not distributed, not recommended, and comes with no support.</p>
+
+      <div class="fishing-gallery">
+        <figure><img src="assets/shots/fishing/fishing-outfit.webp" width="1000" height="774" alt="Angler Journal outfit page mock: equip saved fishing outfits per zone with one click." loading="lazy"><figcaption>Outfit page — saved loadouts per fishing spot</figcaption></figure>
+        <figure><img src="assets/shots/fishing/fishing-hud.webp" width="1000" height="774" alt="In-world fishing HUD mock: session timers, catch log and a 'bite likely soon' estimate." loading="lazy"><figcaption>HUD — timers, catches and honest bite estimates</figcaption></figure>
+        <figure><img src="assets/shots/fishing/fishing-stats.webp" width="1000" height="774" alt="Statistics page mock: session time, catch counts, species pie chart and bar charts." loading="lazy"><figcaption>Statistics — where the hours actually went</figcaption></figure>
+        <figure><img src="assets/shots/fishing/fishing-alerts.webp" width="1000" height="774" alt="Alerts and tools mock: bite-alert sound, screen flashes and session tools." loading="lazy"><figcaption>Alerts — sound &amp; flashes when the catch is confirmed</figcaption></figure>
+        <figure><img src="assets/shots/fishing/fishing-map-pins.webp" width="1000" height="774" alt="Map mock with fishing-pool pins over a stylised zone map." loading="lazy"><figcaption>Map — pool pins without touching minimap addons</figcaption></figure>
+        <figure><img src="assets/shots/fishing/fishing-goals.webp" width="1000" height="774" alt="Goals page mock: target species with progress bars per zone." loading="lazy"><figcaption>Goals — turn waiting into a checklist</figcaption></figure>
+      </div>
+
+      <div class="panel-actions">
+        <a class="btn btn-ghost" href="https://github.com/Ironship/FishingCompanion" target="_blank" rel="noopener noreferrer">Source (backup) ↗</a>
+        <span class="dim" style="font-size:.88rem">Please don't ask for installs, ports or support — it's my personal tackle box.</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ MORE SMALL ADDONS ============ -->
+  <section class="container" aria-labelledby="more-title">
+    <div class="section-head reveal" style="margin-top:64px">
+      <div><p class="eyebrow violet">The small shelf</p><h2 id="more-title">More small addons</h2></div>
+      <p class="side-note">One idea each · no bloat</p>
+    </div>
+    <div class="addon-grid" id="more-addons">
+      <a class="addon-card reveal" href="https://github.com/Ironship/NodeIcons" target="_blank" rel="noopener noreferrer">
+        <div class="addon-top"><span class="mini-ico mint" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="6" y="1" width="4" height="9" fill="#06231f"/><rect x="4" y="10" width="8" height="3" fill="#06231f"/><rect x="7" y="13" width="2" height="2" fill="#06231f"/></svg></span><span class="tag mint">Gathering</span></div>
+        <h3>NodeIcons</h3><p>Native action icons over herbs, ore, chests and bobbers — plus required skill and auction-house values. No minimap or map changes, so it plays well with any gather addon.</p><span class="text-link mint">Source ↗</span>
+      </a>
+      <a class="addon-card reveal" href="https://github.com/Ironship/ChatEmoji" target="_blank" rel="noopener noreferrer">
+        <div class="addon-top"><span class="mini-ico amber" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="9" fill="#14112b"/><rect x="5" y="7" width="2" height="2" fill="#ffc857"/><rect x="10" y="7" width="2" height="2" fill="#ffc857"/><rect x="6" y="9" width="5" height="1" fill="#f6efe2"/></svg></span><span class="tag amber">Chat</span></div>
+        <h3>ChatEmoji</h3><p>Turns <span class="hl-amber">:)</span>, <span class="hl-amber">&lt;3</span> and :shortcodes: into pictures in chat and speech bubbles — 446 Twemoji images, links and colours left untouched.</p><span class="text-link">Source ↗</span>
+      </a>
+      <a class="addon-card reveal" href="https://github.com/Ironship/ForeverFogBeGone" target="_blank" rel="noopener noreferrer">
+        <div class="addon-top"><span class="mini-ico violet" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" fill="#f6efe2"/><rect x="3" y="11" width="10" height="2" fill="#a98bff"/></svg></span><span class="tag violet">QoL</span></div>
+        <h3>ForeverFogBeGone</h3><p>One minimap button: click to switch WoW's volumetric fog off, click again to bring it back. That's the whole addon.</p><span class="text-link violet">Source ↗</span>
+      </a>
+      <a class="addon-card reveal" href="https://github.com/Ironship/ResourceDing" target="_blank" rel="noopener noreferrer">
+        <div class="addon-top"><span class="mini-ico coral" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="7" y="2" width="2" height="3" fill="#2a0c10"/><rect x="5" y="5" width="6" height="7" fill="#2a0c10"/><rect x="7" y="8" width="2" height="2" fill="#ff6b6b"/></svg></span><span class="tag coral">Audio cue</span></div>
+        <h3>ResourceDing</h3><p>Plays a sound when a class finisher resource reaches maximum. Retail, Classic Era and Forever. Sometimes a ding is all you need.</p><span class="text-link" style="color:var(--coral);border-color:rgba(255,107,107,.4)">Source ↗</span>
+      </a>
+      <a class="addon-card reveal" href="https://github.com/Ironship/SpellDamageInfo" target="_blank" rel="noopener noreferrer">
+        <div class="addon-top"><span class="mini-ico sky" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M11 2l3 3-8 8H3v-3l8-8z" fill="#0e2233"/><rect x="3" y="12" width="3" height="3" fill="#0e2233"/></svg></span><span class="tag sky">Tooltips</span></div>
+        <h3>SpellDamageInfo</h3><p>Damage and healing from each spell's own description, on your buttons and tooltips — in English and German, on Forever and Classic Era.</p><span class="text-link mint">Source ↗</span>
+      </a>
+      <a class="addon-card reveal" href="https://github.com/Ironship/WordHunterWoW-ENPanel" target="_blank" rel="noopener noreferrer">
+        <div class="addon-top"><span class="mini-ico amber" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#14112b"/><rect x="4" y="5" width="8" height="1" fill="#ffc857"/><rect x="4" y="8" width="6" height="1" fill="#f6efe2"/><rect x="4" y="11" width="7" height="1" fill="#f6efe2"/></svg></span><span class="tag amber">Companion</span></div>
+        <h3>ENPanel + Items</h3><p>The English quest side-panel for QuestWordHunter, with English item names in tooltips drawn from 168,833 Blizzard Game Data API entries.</p><span class="text-link">Source ↗</span>
+      </a>
+    </div>
+
+    <div class="cross-link reveal">
+      <div><h2>Prefer a normal app?</h2><p>Desktop reader, Android pocket edition, an e-bike client and an OSINT exporter — no game required.</p></div>
+      <a class="btn btn-primary" href="apps.html">Software apps ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand"><img src="assets/favicon.svg" alt="" width="28" height="28"><p><strong>Aryo · Ironship</strong>Software · Android · WoW addons — © <span id="year">2026</span></p></div>
+    <nav class="footer-links" aria-label="Footer"><a href="index.html">Home</a><a href="apps.html">Apps</a><a href="wow.html">WoW</a><a href="about.html">About</a><a href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+  </div>
+</footer>
+</body>
+</html>

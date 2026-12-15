@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Aryo · Ironship</title>
+<meta name="description" content="Aryo (Ironship): independent developer from Poland building local-first apps, Android and Wear OS software, hardware protocol clients and World of Warcraft addons.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/pixelify-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="index.html" aria-label="Aryo — home"><img src="assets/favicon.svg" alt="" width="34" height="34"><span class="brand-text"><span class="brand-name">Aryo</span><span class="brand-sub">IRONSHIP</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+    <nav aria-label="Main navigation"><ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li><li><a href="apps.html">Apps</a></li><li><a href="wow.html">WoW Addons</a></li><li><a href="about.html" aria-current="page">About</a></li>
+    </ul></nav>
+    <a class="btn btn-sm btn-primary nav-cta" href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">About</p>
+      <h1>Hi, I'm <span class="hl-amber">Aryo</span>.</h1>
+      <p class="lead">Independent developer from Poland. I make software that stays on your device, talks to real hardware, and respects the player holding the controller.</p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="about-layout">
+      <div class="prose reveal">
+        <p>I build things I personally need — then keep building them until they're good enough to give away.</p>
+        <p>My flagship project is <strong>Word Hunter</strong>, a local-first reader and spaced-repetition trainer that runs on Windows, macOS, Linux and Android. It grew out of a simple frustration: language apps want your data and a subscription, while good books just want to be read. Word Hunter keeps every word you save — with its sentence — on your own machine, and brings it back right before you'd forget it.</p>
+        <p>At the other end of the spectrum is <strong>InSync Rower</strong>. When the stock app for my e-bike stopped being maintained, I captured its Bluetooth traffic, decompiled the APK, recovered the encryption keys, and wrote my own client in Kotlin — phone, watch and all. It now knows my battery better than the original app ever did, including an offline map that learns how much energy each assist level really costs.</p>
+        <p>And then there are the evenings: <strong>World of Warcraft addons</strong>. Gamepad-first replacements for bags, bank and mail. A combat HUD that tells you whether the target is already dead. A quest reader that turns German quest text into vocabulary you keep in Word Hunter. Most of it is Lua, pixel art and an unreasonable attention to button hints.</p>
+        <p>Whatever the project, the rules are the same: <strong>local-first, no accounts, no dark patterns</strong> — and if it breaks, a clear error and a way to fix it. Open source, because software you can't open is software you can't trust.</p>
+        <p>When I'm not shipping, I'm probably riding the bike the InSync app talks to.</p>
+      </div>
+
+      <aside class="id-card reveal" aria-label="Player card">
+        <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">player-card</span><span class="win-meta">LV. ∞</span></div>
+        <div class="win-body">
+          <img class="id-avatar" src="assets/favicon.svg" width="88" height="88" alt="Pixel-art avatar: the letter A made of blocks with sparkles.">
+          <h3>Aryo</h3>
+          <p class="id-role">Ironship · Independent dev</p>
+          <div class="id-rows">
+            <div class="id-row"><span>Base</span><span>Poland</span></div>
+            <div class="id-row"><span>Focus</span><span>Local-first apps</span></div>
+            <div class="id-row"><span>Platforms</span><span>Desktop · Android · Wear OS</span></div>
+            <div class="id-row"><span>Main stack</span><span>Kotlin · Lua · Python · Rust</span></div>
+            <div class="id-row"><span>Also</span><span>BLE protocols · WoW UI</span></div>
+            <div class="id-row"><span>Status</span><span>Building in public</span></div>
+          </div>
+          <div class="id-links">
+            <a class="btn btn-primary btn-sm" href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a>
+            <a class="text-link mint" href="https://www.curseforge.com/members/aryo/projects" target="_blank" rel="noopener noreferrer">CurseForge projects ↗</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="about-stats">
+      <div class="big-stat reveal"><span class="n">58★</span><div><h3>Most-starred repo</h3><p>TelegramOSINTPolo — a tiny Python exporter that outperformed everything else.</p></div></div>
+      <div class="big-stat reveal"><span class="n">4</span><div><h3>Platforms, one app</h3><p>Word Hunter ships on Windows, macOS, Linux and Android from a single codebase.</p></div></div>
+      <div class="big-stat reveal"><span class="n">20+</span><div><h3>Addons maintained</h3><p>Pad Suite, combat HUDs and small QoL tools across Forever, Classic and Retail.</p></div></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stack-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div><p class="eyebrow mint">Toolbox</p><h2 id="stack-title">What I reach for</h2></div>
+        <p class="side-note">Right tool · Dead simple</p>
+      </div>
+      <div class="toolbox-grid">
+        <div class="toolbox-col reveal">
+          <h3>Apps &amp; mobile</h3>
+          <div class="tags"><span class="tag amber">Kotlin</span><span class="tag mint">Jetpack Compose</span><span class="tag">Tauri</span><span class="tag sky">Rust</span><span class="tag violet">Wear OS</span><span class="tag">MapLibre</span></div>
+        </div>
+        <div class="toolbox-col reveal">
+          <h3>Games &amp; UI</h3>
+          <div class="tags"><span class="tag violet">Lua 5.1</span><span class="tag amber">WoW XML frames</span><span class="tag mint">Gamepad input</span><span class="tag">Pixel art</span></div>
+        </div>
+        <div class="toolbox-col reveal">
+          <h3>Hardware &amp; protocols</h3>
+          <div class="tags"><span class="tag sky">BLE / GATT</span><span class="tag coral">Bafang CAN</span><span class="tag amber">AES-128</span><span class="tag mint">btsnoop / HCI</span></div>
+        </div>
+        <div class="toolbox-col reveal">
+          <h3>Scripts &amp; glue</h3>
+          <div class="tags"><span class="tag sky">Python</span><span class="tag">PowerShell</span><span class="tag amber">GitHub Actions</span><span class="tag mint">Busted · luacheck</span></div>
+        </div>
+      </div>
+
+      <p class="credits reveal"><strong>Credits &amp; honesty:</strong> screenshots on this site are either real in-game captures, the apps' own screenshots, or clearly labelled UI mocks rendered from the addons' real layouts. Word Hunter's emoji-free UI ships in 10 languages; its screenshots show the German learning profile. ChatEmoji uses Twemoji artwork (CC-BY 4.0). Forks and personal backups of other people's addons are deliberately <em>not</em> presented as my work — where I build on someone else's addon (e.g. DoesItDiePlus, which extends the original Does It Die), the upstream is credited in the linked repository. <strong>BFF – Best Friends in Forever is not my addon</strong> — I only maintain a fork, so it is not featured here.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="contact-panel reveal">
+        <p class="eyebrow">Contact</p>
+        <h2 id="contact-title">Say hello</h2>
+        <p class="lead">Bug reports, feature ideas, protocol war stories or addon requests — GitHub issues and pull requests are the fastest lane.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a class="btn btn-ghost" href="apps.html">Browse the apps ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand"><img src="assets/favicon.svg" alt="" width="28" height="28"><p><strong>Aryo · Ironship</strong>Software · Android · WoW addons — © <span id="year">2026</span></p></div>
+    <nav class="footer-links" aria-label="Footer"><a href="index.html">Home</a><a href="apps.html">Apps</a><a href="wow.html">WoW</a><a href="about.html">About</a><a href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+  </div>
+</footer>
+</body>
+</html>
