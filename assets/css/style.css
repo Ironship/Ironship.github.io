@@ -246,13 +246,6 @@ button { font: inherit; }
 .hero-window { position: relative; }
 .hero-window .win-body { background: #121026; }
 .hero-window .scene { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; }
-.hero-stamp {
-  position: absolute; top: -17px; right: -8px; z-index: 3;
-  background: var(--coral); color: #2a0c10;
-  font-family: var(--font-label); font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase;
-  padding: 8px 10px; border: 2px solid var(--edge); box-shadow: 3px 3px 0 var(--edge);
-  transform: rotate(3deg);
-}
 .scene-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 9px 12px; background: var(--ink-2); border-top: 3px solid var(--edge);
@@ -520,7 +513,7 @@ figure { margin: 0; }
 
 /* ---------- wow page ---------- */
 .wide-shot { margin-top: 6px; }
-.wide-shot .win-body img { max-height: 360px; object-fit: cover; object-position: center; width: 100%; }
+.wide-shot .win-body img { max-height: 460px; object-fit: contain; object-position: center; width: 100%; background: #17141f; }
 .dip-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
 .dip-gallery figure { background: #0d0b1e; border: 2px solid var(--border-soft); padding: 12px; }
 .dip-gallery img { display: block; width: 100%; height: auto; }
@@ -663,7 +656,6 @@ figure { margin: 0; }
   .hero-copy h1 { font-size: clamp(2.7rem, 14vw, 3.6rem); }
   .hero-actions { align-items: stretch; }
   .hero-actions .btn { flex: 1 1 auto; }
-  .hero-stamp { right: -2px; top: -14px; font-size: 9px; padding: 6px 8px; }
   .win-meta { display: none; }
   .win-bar { font-size: 9px; min-height: 34px; padding: 7px 10px; }
   .feature-media, .card-media { padding: 14px; }
@@ -713,8 +705,6 @@ figure { margin: 0; }
 .ticker-track .tick-dot { color: var(--amber); padding: 0; }
 .ticker:hover .ticker-track { animation-play-state: paused; }
 @keyframes ticker-scroll { to { transform: translateX(-50%); } }
-.press-start { font-family: var(--font-label); font-weight: 600; font-size: 11px; letter-spacing: .2em; color: var(--mint); margin: 20px 0 0; animation: press-blink 1.15s steps(2, start) infinite; }
-@keyframes press-blink { 50% { opacity: 0; } }
 .hero-window .win-meta { display: none; }
 .hero-window .scene { transition: transform .4s steps(6, end); will-change: transform; }
 .project-card, .feature-card { position: relative; }
