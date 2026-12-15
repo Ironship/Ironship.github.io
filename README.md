@@ -10,7 +10,7 @@ Live at **https://ironship.github.io/** (GitHub Pages, served from `main`).
 |---|---|
 | `index.html` | Hero with an animated pixel-art SVG scene, Word Hunter & InSync Rower features, WoW preview, toolbox, contact |
 | `apps.html` | Word Hunter (screenshots), InSync Rower (EN phone mocks), Telegram OSINT exporter |
-| `wow.html` | DoesItDiePlus, the Pad Suite (PadBag / PadBank / PadMail mocks), QuestWordHunter, ClassicConsoleGamepadUI, Fishing Companion (private, shown as mock design study), small addons |
+| `wow.html` | DoesItDiePlus, the Pad Suite (PadBag / PadBank / PadMail mocks), QuestWordHunter, ClassicConsoleGamepadUI, small addons |
 | `about.html` | Bio, player card, stats, toolbox, credits |
 
 ## Design
@@ -33,4 +33,4 @@ python -m http.server 8000
 ## Notes
 
 - **BFF – Best Friends in Forever is not showcased here** — that addon is an upstream project I only fork; it is not my work.
-- Fishing Companion is private-use and not distributed; it appears only as a labelled UI-mock design study.
+- Private repositories are not linked from this site.
