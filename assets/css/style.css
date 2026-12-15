@@ -53,8 +53,8 @@ img { height: auto; }
 a { color: inherit; }
 h1, h2, h3, h4, p { margin-top: 0; }
 h1, h2, h3 { font-family: var(--font-body); font-weight: 800; letter-spacing: -.025em; }
-/* Pixel display face survives only in the logo and big stat numerals */
-.brand-name, .stat-box .v, .big-stat .n { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
+/* Pixel display face survives only in the logo — numerals were hard to read */
+.brand-name { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
 h1 { font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -.035em; margin-bottom: 20px; }
 h2 { font-size: clamp(2rem, 3.7vw, 3rem); line-height: 1.08; letter-spacing: -.03em; margin-bottom: 14px; }
 h3 { font-size: clamp(1.45rem, 2.1vw, 1.8rem); line-height: 1.18; margin-bottom: 10px; }
@@ -481,8 +481,8 @@ figure { margin: 0; }
 
 .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
 .stat-box { background: rgba(10, 8, 23, .42); border: 2px solid var(--border-soft); padding: 14px 14px 13px; }
-.stat-box .k { display: block; font-family: var(--font-label); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
-.stat-box .v { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.05; color: var(--amber); }
+.stat-box .k { display: block; font-family: var(--font-label); font-weight: 600; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.stat-box .v { display: block; font-family: var(--font-body); font-weight: 800; letter-spacing: -.02em; font-size: 1.65rem; line-height: 1.1; color: var(--amber); }
 .stat-box .v.mint { color: var(--mint); } .stat-box .v.violet { color: var(--violet); } .stat-box .v.sky { color: var(--sky); }
 
 /* InSync split */
@@ -581,7 +581,7 @@ figure { margin: 0; }
 
 .about-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
 .big-stat { background: var(--panel); border: 2px solid var(--border); padding: 20px; display: flex; gap: 14px; align-items: flex-start; }
-.big-stat .n { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; color: var(--amber); min-width: 74px; }
+.big-stat .n { font-family: var(--font-body); font-weight: 800; letter-spacing: -.03em; font-size: 2.2rem; line-height: 1; color: var(--amber); min-width: 84px; }
 .big-stat:nth-child(2) .n { color: var(--mint); } .big-stat:nth-child(3) .n { color: var(--violet); }
 .big-stat h3 { font-size: 1.2rem; margin-bottom: 3px; }
 .big-stat p { color: var(--muted); font-size: .88rem; margin: 0; line-height: 1.55; }
@@ -721,7 +721,7 @@ figure { margin: 0; }
 .score-list li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 14px; padding: 12px 8px; border-bottom: 1px dashed var(--border-soft); }
 .score-list li:last-child { border-bottom: 0; }
 .score-list li:hover { background: rgba(255, 200, 87, .05); }
-.score-rank { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--amber); }
+.score-rank { font-family: var(--font-body); font-weight: 800; letter-spacing: -.02em; font-size: 1.3rem; color: var(--amber); }
 .score-list li:nth-child(2) .score-rank { color: var(--mint); }
 .score-list li:nth-child(3) .score-rank { color: var(--violet); }
 .score-list a { font-family: var(--font-mono); font-size: .95rem; color: var(--cream); text-decoration: none; }
