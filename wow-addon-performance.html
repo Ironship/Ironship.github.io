@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080c15">
+<title>The Single-Threaded Frame Budget: Profiling 94 WoW Addons — Aryo · Ironship</title>
+<meta name="description" content="What I found after profiling all 94 of my World of Warcraft addons across Forever, Classic Era, and Retail, opening 52 performance PRs (18 merged + Questie v12.23.0), and auditing Lua 5.1 frame budgets.">
+<link rel="canonical" href="https://ironship.github.io/wow-addon-performance.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Single-Threaded Frame Budget: Profiling 94 WoW Addons">
+<meta property="og:description" content="Real in-game !!AddonProfiler boss-fight baselines, Lua 5.1 before/after benchmarks, 7 recurring anti-patterns, and lessons from 52 performance PRs across the WoW addon ecosystem.">
+<meta property="og:url" content="https://ironship.github.io/wow-addon-performance.html">
+<meta property="og:image" content="https://ironship.github.io/assets/shots/perf/chart-1-forever-baseline-vs-projected.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="index.html" aria-label="Aryo — home">
+      <img src="assets/favicon.svg" alt="" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">Aryo</span><span class="brand-sub">IRONSHIP</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="apps.html">Apps</a></li>
+        <li><a href="wow.html">WoW Addons</a></li>
+        <li><a href="wow-addon-performance.html" aria-current="page">Writing</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-sm btn-ghost" href="https://www.curseforge.com/members/aryo/projects" target="_blank" rel="noopener noreferrer">CurseForge ↗</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <article aria-labelledby="article-title">
+    <header class="article-hero">
+      <div class="container">
+        <p class="eyebrow cyan">Performance Research · Lua 5.1 · World of Warcraft</p>
+        <h1 id="article-title" tabindex="-1">The Single-Threaded Frame Budget: Profiling All 94 of My WoW Addons</h1>
+        <p class="article-meta">
+          <span>By Aryo (Ironship)</span>
+          <span aria-hidden="true">·</span>
+          <time datetime="2026-12-28">Updated December 28, 2026</time>
+          <span aria-hidden="true">·</span>
+          <span>12 min read</span>
+        </p>
+        <p class="lead">If you play World of Warcraft with a heavily customized UI, you know the feeling: your GPU sits at 40%, your CPU has 14 idle cores, and the moment a boss is pulled your frame rate craters. I profiled all 94 addon suites across my clients and opened 52 performance PRs to see why.</p>
+
+        <div class="article-stats">
+          <div class="article-stat">
+            <span class="n cyan">94</span>
+            <p class="k">Addon suites audited (275 folders)</p>
+          </div>
+          <div class="article-stat">
+            <span class="n">52</span>
+            <p class="k">Performance PRs + 5 upstream issues</p>
+          </div>
+          <div class="article-stat">
+            <span class="n mint">18 + #8882</span>
+            <p class="k">PRs merged (incl. Questie v12.23.0)</p>
+          </div>
+          <div class="article-stat">
+            <span class="n violet">14,192 ms</span>
+            <p class="k">Real 12-boss combat CPU baseline</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container article-shell">
+      <nav class="article-toc" aria-label="On this page">
+        <p class="article-toc-title">On this page</p>
+        <ol>
+          <li><a href="#architectural-wall">1. The Architectural Wall</a></li>
+          <li><a href="#baseline">2. Real In-Game Baseline</a></li>
+          <li><a href="#own-backyard">3. Starting in My Own Backyard</a></li>
+          <li><a href="#benchmarks">4. CPU &amp; GC Benchmarks</a></li>
+          <li><a href="#anti-patterns">5. The 7 Anti-Patterns</a></li>
+          <li><a href="#maintainer-lessons">6. What Reviews Taught Me</a></li>
+          <li><a href="#golden-rules">7. 8 Golden Rules</a></li>
+          <li><a href="#measure-yourself">8. Measure It Yourself</a></li>
+        </ol>
+      </nav>
+
+      <div class="article-body">
+        <p>We usually blame "the old engine" or "too many addons." That is only half the story.</p>
+
+        <p>Recently, I stopped guessing and systematically profiled <strong>every single addon installed across my WoW clients</strong>—<strong>94 unique addon suites (275 folders)</strong> spanning WoW Forever, Retail, and Classic Era. I decoded real in-game combat snapshots from <code>!!AddonProfiler</code>, login profiles from <code>!!LoadProfiler</code>, and live error logs from <code>!BugGrabber</code>, audited every non-library Lua codebase, wrote standalone Lua 5.1 before/after benchmark harnesses, and submitted <strong>52 performance Pull Requests</strong> across 46 repositories (<strong>18 merged</strong>—7 external and 11 of my own—plus the core Questie texture-leak fix merged as a co-authored commit in <a href="https://github.com/Questie/Questie/pull/8882" target="_blank" rel="noopener noreferrer">Questie#8882</a> and shipped in <code>v12.23.0</code>, <strong>28 open ready</strong>, <strong>1 split draft</strong>, and <strong>5 closed</strong>) alongside <strong>5 upstream Issues</strong> where repositories prohibit unsolicited PRs.</p>
+
+        <p>What stood out wasn't that WoW addons are badly written—many of these projects are labors of love maintained for a decade by volunteers. What stood out is an <strong>ecosystem-wide blind spot</strong>:</p>
+
+        <blockquote>
+          <p>Everyone focuses on shipping new features—more overlays, more animations, more cross-flavor support, more data—while almost nobody thinks about how Lua 5.1 actually executes on WoW's single-threaded main loop.</p>
+        </blockquote>
+
+        <p>The headroom for optimization isn't 5% or 10%. Across hot paths in both tiny utility addons and flagship projects used by millions of players, <strong>50% to 99% reductions in CPU time, C-API calls, and Garbage Collector allocations</strong> were sitting right in plain sight.</p>
+
+        <h2 id="architectural-wall">The Architectural Wall: One Thread, 16.6 Milliseconds, and Lua 5.1 GC</h2>
+
+        <p>To understand why "just one small <code>OnUpdate</code>" or "just one temporary table" matters so much in WoW, you have to look at the constraint every addon shares:</p>
+
+        <ol>
+          <li><strong>Everything shares one thread.</strong> WoW's Lua 5.1 VM runs <strong>single-threaded on the game's main loop</strong>. Rendering submission, game state updates, Blizzard's entire default UI, and <em>every single enabled addon</em> compete for the same slice of wall-clock time every frame: <strong>16.6 ms</strong> at 60 FPS, <strong>8.3 ms</strong> at 120 FPS, and <strong>6.9 ms</strong> at 144 FPS.</li>
+          <li><strong>Large addons burn through the budget fast—and scale superlinearly in raids.</strong> An addon that feels invisible while standing solo in Stormwind often explodes in a 20- or 40-player raid because unfiltered <code>UNIT_AURA</code>, <code>UNIT_HEALTH</code>, <code>UNIT_COMBAT</code>, <code>UNIT_SPELLCAST_*</code>, and <code>COMBAT_LOG_EVENT_UNFILTERED</code> handlers scale as <code>O(players × nameplates × addons)</code>.</li>
+          <li><strong>Lua 5.1's Garbage Collector is an invisible stutter multiplier.</strong> WoW uses Lua 5.1's incremental mark-and-sweep GC, <em>also on the main thread</em>. Every <code>{}</code> table, <code>function() ... end</code> closure, or <code>a .. b</code> string concatenation created inside a frame tick or combat event increases GC step work. Worse, addons that keep <strong>hundreds of thousands of small live Lua tables</strong> in RAM force the GC mark phase to traverse those table headers repeatedly—even during boss fights when those tables are never touched.</li>
+          <li><strong>One noisy neighbor taxes everyone.</strong> When an addon hooks a shared Blizzard metatable, spams layout calls (<code>ClearAllPoints</code>/<code>SetPoint</code>/<code>SetFont</code>), or triggers cascading UI refreshes while frames are hidden, the latency drags down frame pacing for the whole client.</li>
+        </ol>
+
+        <h2 id="baseline">The Real In-Game Baseline (and Before vs. After Projection)</h2>
+
+        <p>Before touching a single line of code, I decoded 12 real boss encounter snapshots saved in my WoW Forever <code>!!AddonProfiler.lua</code> (<code>C_EncodingUtil</code> Deflate + CBOR format), covering <strong>504.1 seconds of active boss combat</strong> across Deadmines and Stockades:</p>
+
+        <ul>
+          <li><strong>Total addon combat CPU (excluding the profiler):</strong> <strong>14,192 ms</strong> (~28.2 ms/sec continuously during 5-man boss fights—before even stepping into a 40-man raid).</li>
+          <li><strong>Frames where addons alone took &gt;1 ms:</strong> <strong>10,975 frames</strong> (~21.8 times per second—nearly every third frame at 60 FPS).</li>
+          <li><strong>Frames where addons took &gt;5 ms:</strong> <strong>463 frames</strong> (almost one noticeable hitch every second).</li>
+          <li><strong>Frames where addons took &gt;10 ms:</strong> <strong>13 frames</strong>, with a worst single-frame spike of <strong>27.84 ms</strong> (more than an entire 60 FPS frame lost to Lua).</li>
+        </ul>
+
+        <p>To be completely transparent about methodology: baseline numbers below come directly from decoded in-game <code>!!AddonProfiler</code> and <code>!!LoadProfiler</code> SavedVariables; per-PR before/after numbers come from reproducible standalone Lua 5.1 / Lua 5.4 harnesses running unmodified upstream <code>HEAD</code> side-by-side against each PR branch; and projected WoW Forever totals combine the measured baseline with conservative reductions from those benchmarks.</p>
+
+        <div class="article-callout" role="note" aria-label="Caveat on mocked Lua benchmarks">
+          <p class="article-callout-title">Honest caveat: mocked Lua benchmarks vs. real in-game profiling</p>
+          <p>Desktop Lua harnesses are great for verifying functional equivalence, counting avoided Lua→C++ API calls (<code>UnitAura</code>, <code>SetPoint</code>, <code>SetFont</code>, <code>GetItemInfo</code>), and measuring exact Lua GC byte allocations—but <strong>mocked wall-clock <code>ms</code> timings are not a substitute for real in-game WoW profiling</strong>. Blizzard's C++ widget engine, cache locality, secure paths, and real raid event density can make a gain either larger or smaller than an offline test. Several maintainers (<code>AutoBar</code>, <code>Spoken</code>, <code>MacroToolkit</code>) rightly pushed back on relying on mocked timings alone—treat offline <code>Nx</code> speedups as workload-specific indicators and verify final frame times inside WoW with <code>!!AddonProfiler</code>.</p>
+        </div>
+
+        <figure class="article-figure">
+          <div class="window-frame">
+            <div class="win-bar">
+              <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-title">Chart 1 — WoW Forever Combat CPU: Baseline vs. Projected Post-Fix</span>
+              <span class="win-meta">click to zoom</span>
+            </div>
+            <div class="win-body">
+              <button type="button" class="shot-trigger" data-lb-title="WoW Forever Combat CPU Profile: Real In-Game Baseline vs. Projected Post-Optimization Impact" aria-label="Enlarge Chart 1: WoW Forever combat CPU baseline versus projected post-fix impact">
+                <img src="assets/shots/perf/chart-1-forever-baseline-vs-projected.webp" width="1800" height="855" fetchpriority="high" alt="Two-panel dark chart comparing measured in-game combat CPU across 12 WoW Forever boss fights (14,192 ms baseline) against projected post-optimization totals (~4,696 ms after open-source PRs and ~3,230 ms when also addressing closed-source CurseForge-only addons).">
+              </button>
+            </div>
+          </div>
+          <figcaption>Figure 1: Real decoded <code>!!AddonProfiler</code> combat CPU across 12 WoW Forever boss fights (504.1 s) compared against projected reductions from open-source PRs and remaining closed-source addons.</figcaption>
+        </figure>
+
+        <p>Two takeaways stand out from Figure 1:</p>
+        <ol>
+          <li><strong>Open-source PRs alone project a ~61–70% cut in total combat CPU</strong> (from <code>14,192 ms</code> down to <code>~4,300–5,500 ms</code>) and a <strong>~70–80% drop in &gt;1 ms frames</strong>—and in 20–40 player raids the relative win is even larger because the eliminated <code>O(units × plates)</code> storms grow quadratically with group size.</li>
+          <li><strong>Closed-source addons create a hard floor.</strong> Just <strong>eight</strong> CurseForge-only addons without public Git repositories (<code>AssistFrames</code>, <code>ForeverRecipeBook</code>, <code>ForeverDungeonJournal</code>, <code>HiddenMaps</code>, <code>FishingBuddy</code>, <code>NeedRoll</code>, <code>ForeverQuestMark</code>, plus <code>Waybound_Map</code>) accounted for <strong>155 of the remaining ~170 &gt;5 ms spikes</strong> (almost all from <code>ForeverRecipeBook</code> calling <code>pcall(GetItemCount)</code> 400–800 times in one frame on every combat <code>BAG_UPDATE_DELAYED</code>).</li>
+        </ol>
+
+        <h2 id="own-backyard">Starting in My Own Backyard (Humility Check)</h2>
+
+        <p>Before pointing fingers at anyone else's codebase, the profiler pointed straight at <strong>my own</strong>.</p>
+
+        <ul>
+          <li><strong>DoesItDiePlus / <code>UsefulPlatesAndTooltips</code> (my own addon)</strong> was the <strong>#1 CPU consumer in the entire install</strong>: <strong>6,604.7 ms (43.6% of all addon CPU)</strong>, <strong>6,450 frames &gt;1 ms</strong>, and <strong>94 frames &gt;5 ms</strong>. On WoW Forever, <code>RogueAuras</code> forced <code>container:UpdateAllAuras()</code> across ~30 C++ <code>CustomAuraContainerTemplate</code> frames <strong>4× per boss aura event</strong> even though Blizzard's container listens to <code>UNIT_AURA</code> natively. Meanwhile, <code>HealPrediction</code> + <code>Hots</code> checked <code>unitIdentity()</code> <em>before</em> <code>canAssistPlayer()</code> (~2,000 <code>pcall</code>s/sec across enemy nameplates!), and <code>Range.lua</code> declared a <code>lastIconPlate</code> cache variable it forgot to compare before calling <code>ClearAllPoints()</code>/<code>SetPoint()</code> at 10 Hz. <strong>Result (<a href="https://github.com/Ironship/UsefulPlatesAndTooltips/pull/88" target="_blank" rel="noopener noreferrer">PR #88</a> <span class="status-tag merged">merged</span>):</strong> <code>UpdateAllAuras</code> <strong>95,400 → 1,089 (-98.9%)</strong>, <code>HealPrediction</code> <strong>-66–69% CPU &amp; -99.5% GC</strong>, <code>ShieldsInfo</code> <strong>-58.9% CPU &amp; -99.0% GC</strong>, <code>DoTInfo</code> <code>UnitIsUnit</code> <strong>42,290 → 0 (-100%)</strong>.</li>
+          <li><strong><code>ClassicConsoleGamepadUI</code> (also my own addon)</strong> was <strong>#3 overall (1,193.6 ms, 250 frames &gt;1 ms)</strong>: every button state hook triggered a full 38-slot <code>Refresh()</code> at 12.5 Hz, and <code>CheckNativeTaint()</code> ran 115 <code>issecurevariable</code> checks in a single frame every 2 seconds even with debug mode off. <strong>Result (<a href="https://github.com/Ironship/ClassicConsoleGamepadUI/pull/10" target="_blank" rel="noopener noreferrer">PR #10</a> <span class="status-tag merged">merged</span>):</strong> <strong>-49.9% combat CPU</strong>, <strong>-93.1% GC allocations</strong>, <code>GetActionText</code> <strong>16,440 → 1 (-99.99%)</strong>, <code>issecurevariable</code> <strong>3,850 → 0 (-100%)</strong>.</li>
+        </ul>
+
+        <p>That was the biggest lesson of the entire exercise: <strong>even careful developers unknowingly introduce massive frame-time waste when adding features without profiling</strong>. If my own addons were burning nearly half my frame budget, it was no surprise that the rest of the ecosystem had the exact same patterns.</p>
+
+        <h2 id="benchmarks">Measured Before vs. After: CPU &amp; Garbage Collector Benchmarks</h2>
+
+        <p>Across 27 representative Lua 5.1 benchmarks comparing unmodified upstream <code>HEAD</code> against our PR branches (all verified for functional equivalence), hot-path speedups routinely land in the <strong>5× to 100×+ range</strong>:</p>
+
+        <figure class="article-figure">
+          <div class="window-frame">
+            <div class="win-bar">
+              <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-title">Chart 2 — Lua 5.1 Hot-Path CPU Speedups (27 PR Benchmarks)</span>
+              <span class="win-meta">click to zoom</span>
+            </div>
+            <div class="win-body">
+              <button type="button" class="shot-trigger" data-lb-title="Real Measured Lua 5.1 Hot-Path CPU Speedups Across 27 Representative PR Benchmarks" aria-label="Enlarge Chart 2: Lua 5.1 CPU speedup factors across 27 PR benchmarks">
+                <img src="assets/shots/perf/chart-2-lua51-cpu-speedups.webp" width="1800" height="1217" loading="lazy" alt="Horizontal log-scale bar chart of measured Lua 5.1 CPU speedup factors across 27 addon benchmarks, ranging from 2.0x in ClassicConsoleGamepadUI up to 1,477x in Bartender4 SmartTarget setup when disabled.">
+              </button>
+            </div>
+          </div>
+          <figcaption>Figure 2: Standalone Lua 5.1 / Lua 5.4 before-vs-after CPU speedup ratios across 27 hot-path workloads (higher is better; log scale).</figcaption>
+        </figure>
+
+        <p>Even more impactful for 1% low FPS and eliminating micro-stutter is the collapse in <strong>Garbage Collector churn</strong>:</p>
+
+        <figure class="article-figure">
+          <div class="window-frame">
+            <div class="win-bar">
+              <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-title">Chart 3 — Lua 5.1 GC Memory Allocation Drops (24 Workloads)</span>
+              <span class="win-meta">click to zoom</span>
+            </div>
+            <div class="win-body">
+              <button type="button" class="shot-trigger" data-lb-title="Eliminating Lua 5.1 Garbage Collector Churn: Before vs. After Allocations (24 Workloads)" aria-label="Enlarge Chart 3: Before versus after Lua GC memory allocations across 24 workloads">
+                <img src="assets/shots/perf/chart-3-gc-memory-reduction.webp" width="1800" height="1179" loading="lazy" alt="Grouped log-scale bar chart comparing Lua GC memory allocated before and after fixes across 24 addon benchmarks, showing 86% to 100% reductions including ImprovedForever BindEditor dropping from 444.5 MB to 676.5 KB and BugSack from 78.7 MB to 0.0 KB.">
+              </button>
+            </div>
+          </div>
+          <figcaption>Figure 3: Before vs. after Lua GC allocations across 24 benchmarks (lower is better; log scale). Cutting per-frame allocations removes periodic main-thread GC pauses.</figcaption>
+        </figure>
+
+        <h2 id="anti-patterns">The 7 Anti-Patterns Burning Your Frame Budget</h2>
+
+        <p>When you audit 94 different addons by dozens of different authors, the exact same seven failure modes appear over and over again:</p>
+
+        <figure class="article-figure">
+          <div class="window-frame">
+            <div class="win-bar">
+              <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-title">Chart 4 — Anti-Pattern Taxonomy &amp; Audit Outcomes (94 Addons)</span>
+              <span class="win-meta">click to zoom</span>
+            </div>
+            <div class="win-body">
+              <button type="button" class="shot-trigger" data-lb-title="Anatomy of WoW Addon Lag: Root Causes & Open-Source Audit Coverage (94 Addons)" aria-label="Enlarge Chart 4: Frequency of the 7 anti-patterns and PR outcome breakdown across 94 audited addons">
+                <img src="assets/shots/perf/chart-4-anti-pattern-taxonomy.webp" width="1800" height="790" loading="lazy" alt="Two-panel chart: left shows frequency of 7 performance anti-patterns across 94 addons (led by GC churn in 41 addons and unfiltered global events in 38); right donut shows outcomes as of Dec 28, 2026: 18 repos with merged fixes, 24 with open PRs, 4 closed, 2 ready branches, 2 with upstream issues, 31 closed-source diagnosed, and 13 clean or excluded.">
+              </button>
+            </div>
+          </div>
+          <figcaption>Figure 4: Frequency of the 7 recurring performance anti-patterns (left) and open-source audit outcomes across all 94 addon suites as of December 28, 2026 (right).</figcaption>
+        </figure>
+
+        <h3>1. Always-On <code>OnUpdate</code> Frames &amp; High-Frequency Idle Polling (36% of addons)</h3>
+        <p>The most common mistake in WoW Lua is creating an unparented <code>CreateFrame("Frame")</code>, attaching <code>SetScript("OnUpdate", ...)</code>, and <strong>never hiding it</strong>. Multiplied across 30+ addons, it burns steady main-thread CPU on every render frame forever:</p>
+        <ul>
+          <li><strong><code>kemayo/wow-handynotes-handler</code> (<a href="https://github.com/kemayo/wow-handynotes-handler/pull/6" target="_blank" rel="noopener noreferrer">PR #6</a> <span class="status-tag merged">merged</span>):</strong> Embedded in <strong>13</strong> of my installed <code>HandyNotes_*</code> plugins. Each copy spawned an always-visible <code>routes_minimap.lua</code> <code>OnUpdate</code> frame running every frame forever—even when <code>rotateMinimap</code> was <code>"0"</code> (the default) and 0 route pins existed. Fixing the shared handler eliminated 13 permanent per-frame scripts at once.</li>
+          <li><strong><code>ImprovedForever</code> (<a href="https://github.com/markgravity/ImprovedForever/pull/68" target="_blank" rel="noopener noreferrer">PR #68</a> &amp; split <a href="https://github.com/markgravity/ImprovedForever/pull/69" target="_blank" rel="noopener noreferrer">PR #69</a> <span class="status-tag merged">both merged</span>):</strong> Kept <strong>8 always-on <code>OnUpdate</code> pollers</strong> active with no controller connected (now gated with a ~1 Hz safety fallback requested during review), while <code>BindEditor</code> allocated <strong>444 MB of GC garbage over 5,000 frames</strong> (<strong>97.4× faster, 673× less GC</strong>).</li>
+          <li><strong><code>!!AddonProfiler</code> (<a href="https://github.com/NumyAddon/AddonProfiler/pull/18" target="_blank" rel="noopener noreferrer">PR #18</a> <span class="status-tag merged">merged</span>):</strong> Even the profiler itself had a classic one-line bug! <code>pinContainer:DoUpdate()</code> returned early when a pinned window had no data <em>before</em> reaching <code>self.elapsed = 0</code> at the bottom—spinning at <strong>60–144 Hz instead of 1 Hz</strong> (<strong>40.5× faster</strong>).</li>
+          <li><strong><code>FarmHud</code> (<a href="https://github.com/HizurosWoWAddOns/FarmHud/pull/32" target="_blank" rel="noopener noreferrer">PR #32</a> <span class="status-tag open">open</span>):</strong> Ticked an <code>HH:MM</code> clock at <strong>24 Hz</strong> (1,440 <code>date("%H:%M")</code> + table allocations + <code>SetText</code> calls per minute), repositioned CardinalPoints at 24 Hz while standing still, and initialized <code>RangeCircles.lastSize = 0</code> without ever updating it (<strong>4.9× faster, -99.93% <code>SetText</code></strong>).</li>
+          <li><strong><code>GatherLite</code> (<a href="https://github.com/Wuild/GatherLite/pull/221" target="_blank" rel="noopener noreferrer">PR #221</a> <span class="status-tag open">open</span>):</strong> 5 always-on <code>OnUpdate</code> drivers dropped from <strong>50,000 → 0 idle calls</strong> (-100%).</li>
+        </ul>
+
+        <h3>2. Unfiltered Global Events (<code>O(players × nameplates)</code> Combat Storms) (40% of addons)</h3>
+        <p>WoW provides <code>frame:RegisterUnitEvent(event, "player")</code> so the C++ engine drops irrelevant raid and nameplate events <em>before crossing into Lua</em>. Yet 40% of audited addons still call <code>RegisterEvent("UNIT_AURA")</code>, <code>UNIT_HEALTH</code>, <code>UNIT_FLAGS</code>, or <code>UNIT_SPELLCAST_*</code> globally—or leave <code>WorldMapFrame</code> listeners active while the map is closed:</p>
+        <ul>
+          <li><strong><code>QuestCompletist</code> (<a href="https://github.com/AlistairJM/QuestCompletist/pull/968" target="_blank" rel="noopener noreferrer">PR #968</a> <span class="status-tag merged">merged</span>):</strong> Cut idle event dispatches and map/list refresh allocations (<strong>12.6× faster</strong> <code>QuestMet</code> lookups).</li>
+          <li><strong><code>Bartender4</code> (<a href="https://github.com/Nevcairiel/Bartender4/pull/326" target="_blank" rel="noopener noreferrer">PR #326</a> <span class="status-tag open">open</span>):</strong> Split into 5 atomic commits per maintainer review: unit-filtered pet/vehicle events, cached <code>Spell</code> loading and border state (<strong>35.3 MB → 1.8 KB GC, -99.99%</strong>), and skipped <code>SetupSmartTarget()</code> across all 13 bars when disabled (<strong>1,477× faster when off, 16.5× when on</strong>).</li>
+          <li><strong><code>PriestShieldTracker</code> (<a href="https://github.com/Bogarne/Priest-shield-tracker/pull/1" target="_blank" rel="noopener noreferrer">PR #1</a> <span class="status-tag open">open</span>):</strong> Allocated a fresh 15–24 element <code>{ CombatLogGetCurrentEventInfo() }</code> table on <em>every raid combat log event</em> + unfiltered <code>UNIT_AURA</code> (<strong>37.5 MB → 0.1 KB GC, 2.0–7.4× faster</strong>).</li>
+          <li><strong><code>AutoBar</code> (<a href="https://github.com/MuffinManKen/AutoBar/pull/164" target="_blank" rel="noopener noreferrer">PR #164</a> <span class="status-tag open">open</span>):</strong> Updated all 100–250+ hidden popup buttons on every aura/cooldown/usable event and ran an 8.3 Hz combat scheduler ticker (<strong>10.2× faster, -93.4% GC</strong>; left open for re-review after the author's active alpha performance work).</li>
+          <li><strong><code>Grail</code> (<a href="https://github.com/smaitch/Grail/pull/458" target="_blank" rel="noopener noreferrer">PR #458</a> <span class="status-tag open">open</span>) &amp; <code>AllTheThings</code> (<a href="https://github.com/ATTWoWAddon/AllTheThings/pull/2891" target="_blank" rel="noopener noreferrer">PR #2891</a> <span class="status-tag open">open</span>):</strong> Un-deferred <code>UNIT_AURA</code>, <code>QUEST_LOG_UPDATE</code>, and <code>CURRENCY_DISPLAY_UPDATE</code> work mid-combat (<strong>123.5× faster raid <code>UNIT_AURA</code></strong> in Grail; <strong>-96.2% combat CPU</strong> in ATT).</li>
+          <li><strong><code>MapUtils</code> (<a href="https://github.com/d4kir92/MapUtils/pull/23" target="_blank" rel="noopener noreferrer">PR #23</a> <span class="status-tag closed">closed</span>):</strong> Burned 154 ms in 5-man boss fights via global <code>UNIT_HEALTH</code>/<code>UNIT_AURA</code>/<code>UNIT_FLAGS</code> listeners while <code>WorldMapFrame</code> was closed (<strong>-99.3% boss-fight event dispatches</strong>; closed by author with <em>"thanks for the infos!"</em>).</li>
+        </ul>
+
+        <h3>3. Per-Frame &amp; Per-Event GC Churn (44% of addons)</h3>
+        <p>In Lua 5.1, convenience idioms like <code>for _, x in pairs({a, b, c})</code>, <code>pcall(function() ... end)</code>, <code>s = s .. ch</code> inside loops, and <code>frame:GetName() .. "Bar"</code> at 100 Hz silently feed megabytes of short-lived garbage to the collector:</p>
+        <ul>
+          <li><strong><code>DBM-StatusBarTimers</code> (<a href="https://github.com/DeadlyBossMods/DeadlyBossMods/pull/2334" target="_blank" rel="noopener noreferrer">PR #2334</a> <span class="status-tag merged">merged</span>):</strong> At 100 Hz per active boss bar, <code>barPrototype:Update()</code> called <code>frame:GetName()</code>, concatenated 3 strings (<code>"Bar"</code>, <code>"BarSpark"</code>, <code>"BarTimer"</code>), did 3 <code>_G</code> lookups, and reformatted timer strings even when tenths hadn't changed (~4,000+ allocations/sec with 14 bars). After a thorough review from <code>@MysticalOS</code> catching four edge cases in <code>Announce.lua</code> and <code>DBT.lua</code>, the revised 2-commit PR was approved (<em>"merge as-is"</em>) and merged.</li>
+          <li><strong><code>BadBoy</code> (<a href="https://github.com/funkydude/BadBoy/pull/185" target="_blank" rel="noopener noreferrer">PR #185</a> <span class="status-tag open">open</span>):</strong> <code>Cleanse()</code> looped through <strong>279 separate <code>gsub</code> calls</strong> on every chat message from non-friends (scanning pure ASCII 279 times), and <code>Generate.lua</code> ran a quadratic <code>O(W² + M²)</code> <code>strsplit</code> decode at login. Replacing both made <code>Cleanse()</code> <strong>15.5–23.7× faster</strong> and cut startup allocations from <strong>8,909 KB → 19.9 KB (-99.8%)</strong> with byte-for-byte parity.</li>
+          <li><strong><code>BuffTimers</code> (<a href="https://github.com/sandervspl/BuffTimers/pull/49" target="_blank" rel="noopener noreferrer">PR #49</a> <span class="status-tag open">open</span>):</strong> Ran <code>ClearAllPoints</code>/<code>SetPoint</code>/<code>LSM:Fetch</code>/<code>SetFont</code> + a fresh <code>pcall</code> closure on every aura tick (even on hidden buttons) and allocated 3 tables + 21 <code>tostring()</code>s 4×/sec (<strong>7.9× faster hidden frames, 154× faster hoverDriver, 19.9 MB → 0 KB GC</strong>).</li>
+          <li><strong><code>AllTheThings</code> (<a href="https://github.com/ATTWoWAddon/AllTheThings/pull/2891" target="_blank" rel="noopener noreferrer">PR #2891</a> <span class="status-tag open">open</span>):</strong> <code>FieldTableMeta.__index</code> created permanent phantom <code>{}</code> tables on cache misses (<strong>15,060 phantom tables → 0, -99.4% persistent heap growth</strong>).</li>
+          <li><strong><code>MirrasPartyColors</code> (<a href="https://github.com/LinzN/MirrasPartyColors/pull/1" target="_blank" rel="noopener noreferrer">PR #1</a> <span class="status-tag open">open</span>) &amp; <code>BugSack</code> (<a href="https://github.com/funkydude/BugSack/pull/228" target="_blank" rel="noopener noreferrer">PR #228</a> <span class="status-tag open">open</span>):</strong> <strong>72.0 MB → 0.3 KB GC</strong> (8.66× faster) in MirrasPartyColors; <strong>80.5 MB → 0 KB GC</strong> (4.0× faster) in BugSack by counting errors without allocating a 500-element table.</li>
+        </ul>
+
+        <h3>4. Redundant C-API &amp; Widget Layout Calls (35% of addons)</h3>
+        <p>Crossing the Lua→C++ boundary (<code>SetFont</code>, <code>SetPoint</code>, <code>ClearAllPoints</code>, <code>SetTexture</code>, <code>UnitAura</code>, <code>GetItemInfo</code>, <code>C_TooltipInfo.GetHyperlink</code>) is dramatically heavier than a cached local comparison:</p>
+        <ul>
+          <li><strong><code>Spoken</code> / <code>Spoken_Bosses</code> (<a href="https://github.com/rusty-key/spoken-wow/pull/1795" target="_blank" rel="noopener noreferrer">PR #1795</a> <span class="status-tag merged">merged</span>; unmeasured items split to <a href="https://github.com/rusty-key/spoken-wow/pull/1805" target="_blank" rel="noopener noreferrer">Draft PR #1805</a>):</strong> Built the entire Compendium UI index synchronously on the first boss-kill frame (a <strong>20.11 ms boss-kill stutter</strong>, <strong>22.7× faster</strong> cold lookup) and walked third-party pins inside Blizzard's <code>WorldMapFrame.ScrollContainer.Child</code> canvas when hooking Leatrix Maps.</li>
+          <li><strong><code>IceHUD</code> (ready locally, awaiting human in-game test per repo <code>CLAUDE.md</code>):</strong> On every target <code>UNIT_AURA</code>, <code>TargetInfo</code> looped all <code>1..40</code> buffs + <code>1..40</code> debuffs with no <code>nil</code> break and called <code>CreateIconFrames()</code> on all 80 slots (<strong>12.35M → 1.26M widget calls, 6.11× faster, 43.8 MB → 1.8 KB GC</strong>).</li>
+          <li><strong><code>AlreadyKnown</code> (<a href="https://github.com/ahakola/AlreadyKnown/pull/35" target="_blank" rel="noopener noreferrer">PR #35</a> <span class="status-tag open">open</span>):</strong> Linearly scanned 2,000+ pets and 1,000+ mounts per uncollected item instead of O(1) <code>GetPetInfoByItemID</code>/<code>GetMountFromItem</code>, with no negative cache on AH scrolls (<strong>19.5× faster AH scroll, 29× faster pets/mounts</strong>).</li>
+          <li><strong><code>GatherMate2</code> (<a href="https://github.com/Nevcairiel/GatherMate2/pull/74" target="_blank" rel="noopener noreferrer">PR #74</a> <span class="status-tag open">open</span>):</strong> Forced <code>UpdateMiniMap(true)</code> every 2 seconds while completely AFK (<strong>-100% idle DB scans, 32,422 → 0 widget calls</strong>).</li>
+        </ul>
+
+        <h3>5. Eager Login Bloat &amp; One-Line Load-Time Bombs (22% of addons)</h3>
+        <ul>
+          <li><strong><code>PetTracker</code> (<a href="https://github.com/Jaliborc/PetTracker/pull/511" target="_blank" rel="noopener noreferrer">PR #511</a> <span class="status-tag open">open</span>):</strong> Checked <code>if self.sets.tutorial == 12</code> to decide whether to force-load LoadOnDemand <code>PetTracker_Config</code>. Only <strong>11</strong> tutorials exist—so every completed player triggered a <strong>3,248 ms</strong> re-entrant load cascade on every login! (Plus caching <code>Pet:GetOwned()</code> gave an <strong>86.3× speedup</strong>, and fixing double-<code>OnUpdate</code> map hover tooltips gave a <strong>391.4× speedup</strong>.)</li>
+          <li><strong><code>Grail</code> (<a href="https://github.com/smaitch/Grail/pull/458" target="_blank" rel="noopener noreferrer">PR #458</a> <span class="status-tag open">open</span>):</strong> Missing <code>[AllowLoadGameType]</code> / <code>[AllowLoadTextLocale]</code> directives caused WoW to read and compile <strong>27.8 MB (66 files)</strong> only to discard <strong>80–96% (22.2–26.7 MB)</strong> on every login (<strong>5.31× faster load</strong>).</li>
+          <li><strong><code>Pawn</code> (ready on <a href="https://github.com/Ironship/Pawn/tree/perf/lazy-scale-init-and-tooltip-parsing" target="_blank" rel="noopener noreferrer">Ironship/Pawn</a>):</strong> Recalculated gem totals for 40+ hidden off-class scales at <code>PLAYER_LOGIN</code> (<strong>15× faster login, 3.82× faster tooltip parsing across 8,942 regex tests</strong>).</li>
+          <li><strong><code>MacroToolkit</code> (<a href="https://github.com/NumyAddon/MacroToolkit/pull/103" target="_blank" rel="noopener noreferrer">PR #103</a> <span class="status-tag closed">closed</span>):</strong> Eagerly loaded <code>Blizzard_MacroUI</code>, created <strong>2,222 frames</strong> at login, and scanned the 150k-key <code>_G</code> table twice. Maintainer <code>@Numynum</code> shipped overlapping cleanups directly and invited a follow-up with in-game measurements for any remaining items.</li>
+          <li><strong><code>Krowi_AchievementFilter</code> (<a href="https://github.com/TheKrowi/Krowi_AchievementFilter/pull/567" target="_blank" rel="noopener noreferrer">PR #567</a> <span class="status-tag closed">closed</span>):</strong> Computed its frame-slicing budget as <code>500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFramerate())</code>. In Lua 5.1, <code>tonumber("0")</code> is truthy, so uncapped Target FPS (<code>"0"</code>) yielded <code>500 / 0 = math.huge</code> and disabled async yielding. (Closed due to a casing typo in our PR—see Section 6.)</li>
+        </ul>
+
+        <h3>6. Permanent GPU/Frame Leaks &amp; Silent Global Taxes (13% of addons)</h3>
+        <ul>
+          <li><strong><code>Questie</code> (core texture-leak fix <a href="https://github.com/Questie/Questie/pull/8882" target="_blank" rel="noopener noreferrer">PR #8882</a> <span class="status-tag merged">merged in v12.23.0</span>; follow-ups <a href="https://github.com/Questie/Questie/pull/8871" target="_blank" rel="noopener noreferrer">#8871</a>, <a href="https://github.com/Questie/Questie/pull/8872" target="_blank" rel="noopener noreferrer">#8872</a>, <a href="https://github.com/Questie/Questie/pull/8873" target="_blank" rel="noopener noreferrer">#8873</a>, <a href="https://github.com/Questie/Questie/pull/8874" target="_blank" rel="noopener noreferrer">#8874</a> <span class="status-tag open">tested in game &amp; ready</span>):</strong> <code>QuestieNameplate.lua</code> called <code>frame.Icon = frame:CreateTexture(...)</code> <em>outside</em> <code>if (not frame) then ... end</code>. Because WoW never garbage-collects child regions attached to live pooled frames, <strong>every recycled nameplate permanently leaked a GPU <code>Texture</code></strong> (<strong>10,000 textures → 20</strong>, <strong>-99.8%</strong>). <code>@BreakBB</code> pulled that core fix straight into <code>v12.23.0</code> (<code>Co-authored-by</code>), while the four follow-ups cover O(1) nameplate token removal, instance <code>WaypointMinimap</code> allocations, <code>QuestieCoords</code> <code>GetRegions()</code> churn, and a shared on-demand range ticker for <code>TrackerItemButton</code>.</li>
+          <li><strong>Closed-Source <code>Waybound_Map</code>:</strong> Globally hooks <code>SetTexture</code>, <code>SetColorTexture</code>, <code>SetRotation</code>, and <code>SetMask</code> on the <strong>shared <code>Texture</code> metatable</strong> (<code>getmetatable(UIParent:CreateTexture()).__index</code>), intercepting <em>every single texture call across Blizzard's UI and every other installed addon</em>.</li>
+          <li><strong>Closed-Source <code>Netherwing Eggs</code> &amp; <code>Adorable Raptor Hatchlings</code>:</strong> Both call <code>wipe(activeMinimapPins)</code> right before trying to reuse <code>activeMinimapPins[i]</code>, permanently leaking up to <strong>172 undeletable Minimap frames</strong> on every zone toggle.</li>
+        </ul>
+
+        <h3>7. Real Functional Bugs Hiding Inside Performance Issues (20% of addons)</h3>
+        <p>Optimizing hot paths almost always uncovers real bugs nobody noticed:</p>
+        <ul>
+          <li><strong><code>Emoji-Core</code> (<a href="https://github.com/KittenBall/Emoji-Core/pull/3" target="_blank" rel="noopener noreferrer">PR #3</a>):</strong> <code>min(keywordCount, keywordCount + 200)</code> (typo for <code>keywordIndex + 200</code>) completely disabled frame slicing, causing 45 ms freezes per keystroke (<strong>45× lower spike</strong>).</li>
+          <li><strong><code>GatherMate2</code> (<a href="https://github.com/Nevcairiel/GatherMate2/pull/74" target="_blank" rel="noopener noreferrer">PR #74</a>):</strong> <code>self.runing = false</code> typo permanently locked <code>CleanupDB</code> on error, and <code>Collector.lua</code> compared English DB keys against localized spell names.</li>
+          <li><strong><code>ShortestPathForever</code> (<a href="https://github.com/cjber/shortest-path-forever/pull/1823" target="_blank" rel="noopener noreferrer">PR #1823</a>):</strong> <code>StopFollowing()</code> cleared <code>OnUpdate</code> and <code>Driver()</code> never re-attached it, breaking the 2nd <code>StartFollowing()</code> in a session.</li>
+          <li><strong><code>AllTheThings</code> (<a href="https://github.com/ATTWoWAddon/AllTheThings/pull/2891" target="_blank" rel="noopener noreferrer">PR #2891</a>):</strong> <code>AutoTableOfTables</code> turned absent <code>remap.isContinent</code> / <code>remap.compiledList</code> fields into truthy <code>{}</code> tables on read.</li>
+          <li><strong><code>Wholly</code> (<a href="https://github.com/smaitch/Wholly/pull/80" target="_blank" rel="noopener noreferrer">PR #80</a>):</strong> <code>if (not UnitIsPlayer("mouseover") or true)</code> defeated its own player-skip guard (<strong>13–32× faster</strong>).</li>
+          <li><strong><code>IceHUD</code> &amp; <code>ForeverDungeonJournal</code>:</strong> <code>stackedDebuffs[debuffs].id</code> instead of <code>[i].id</code> broke TargetOfTarget tooltips; escaping <code>$</code> before replacing <code>%1$s</code> threw <code>invalid capture index</code> on every loot message on German clients.</li>
+        </ul>
+
+        <h2 id="maintainer-lessons">What Maintainer Reviews Taught Me (Respecting Open-Source Boundaries)</h2>
+
+        <p>Opening dozens of PRs across active, long-lived WoW projects quickly teaches you what separates a PR that gets merged in hours from one that stalls or gets closed:</p>
+
+        <ul>
+          <li><strong>Small, verifiable PRs and atomic commits win every time.</strong> <code>@BreakBB</code> asked us to split <code>Questie#8863</code> into 4 small PRs—and merged the core texture leak in <code>#8882</code> right away once isolated. <code>@Nevcairiel</code> asked for 5 atomic commits on <code>Bartender4#326</code>. <code>@rusty-key</code> split <code>spoken-wow#1795</code> so the proven boss-kill and Leatrix fixes landed immediately while unmeasured items moved to Draft <code>#1805</code>. <code>@markgravity</code> tested <code>ImprovedForever#68</code> live on a controller, caught a subtle tooltip-reputation cache edge case in <code>Upgrades.lua</code>, asked to split it into <code>#69</code>, and merged <strong>both</strong>.</li>
+          <li><strong>Never trust a single unverified WoW API name.</strong> On <code>Krowi_AchievementFilter#567</code>, one casing slip (<code>GetFrameRate()</code> instead of WoW's <code>GetFramerate()</code> with a lowercase <code>r</code>) rightfully got the PR closed. That triggered a full <strong>zero-trust API verification</strong> of every remaining PR against Blizzard's official <code>Gethe/wow-ui-source</code> (<code>live</code>, <code>classic_era</code>, and <code>forever</code>), confirming <strong>zero</strong> non-existent APIs across every other PR.</li>
+          <li><strong>Mocked benchmarks ≠ in-game proof.</strong> Maintainers on <code>AutoBar</code>, <code>Spoken</code>, and <code>MacroToolkit</code> rightly emphasized that mocked wall-clock benchmarks can mislead; real in-game <code>!!AddonProfiler</code> numbers and live playtesting (such as the 2-hour WoW Forever pass before marking <code>Questie#8871–#8874</code> ready) are what earn merge confidence.</li>
+          <li><strong>Respect repository boundaries strictly.</strong> Where <code>parnic/ice-hud</code> requires human in-game testing before opening a PR, we kept the branch local. Where <code>goldwrightapp/goldwright-addon</code> and <code>Videatur/AckisRecipeList</code> prohibit unsolicited PRs under <code>All Rights Reserved</code>, we filed respectful <strong>GitHub Issues</strong> (<code>#128–#131</code>, <code>#2</code>). Where <code>keyboardturner/Lorekeeper</code> prohibits AI assistance in <code>AGENTS.md</code>, we left the repo untouched.</li>
+        </ul>
+
+        <h2 id="golden-rules">8 Golden Rules for WoW Addon Performance</h2>
+
+        <p>Auditing your own addon against these 8 rules takes 15 minutes and eliminates 90% of real-world Lua lag:</p>
+
+        <div class="rules-grid">
+          <div class="rule-card">
+            <p class="rule-num">01 · IDLE POLLING</p>
+            <h3>Hide <code>OnUpdate</code> frames when idle</h3>
+            <p>Never leave an unparented <code>OnUpdate</code> polling at 60–144 FPS when the map is closed, no gamepad is connected, no route is active, or the panel is hidden.</p>
+          </div>
+          <div class="rule-card">
+            <p class="rule-num">02 · UNIT FILTERING</p>
+            <h3>Prefer <code>RegisterUnitEvent</code></h3>
+            <p>Let C++ drop raid-wide <code>UNIT_AURA</code>, <code>UNIT_HEALTH</code>, <code>UNIT_FLAGS</code>, and <code>UNIT_SPELLCAST_*</code> traffic before it ever crosses into Lua.</p>
+          </div>
+          <div class="rule-card">
+            <p class="rule-num">03 · ZERO HOT ALLOCS</p>
+            <h3>Don't allocate in frame or combat paths</h3>
+            <p>Hoist closures to module scope, reuse scratch tables with <code>wipe()</code>, and build strings with <code>table.concat</code> instead of <code>s = s .. x</code> loops.</p>
+          </div>
+          <div class="rule-card">
+            <p class="rule-num">04 · DIRTY CHECKING</p>
+            <h3>Cache before touching C++ widgets</h3>
+            <p>Compare cached values before calling <code>SetPoint</code>, <code>ClearAllPoints</code>, <code>SetFont</code>, <code>SetText</code>, <code>SetTexture</code>, or <code>SetAlpha</code> inside hooks or tickers.</p>
+          </div>
+          <div class="rule-card">
+            <p class="rule-num">05 · DEFER WORK</p>
+            <h3>Push non-combat work to <code>PLAYER_REGEN_ENABLED</code></h3>
+            <p>Bag snapshots, quest-log rebuilds, options panels, and closed-map pin refreshes should never run mid-pull.</p>
+          </div>
+          <div class="rule-card">
+            <p class="rule-num">06 · LOGIN BUDGET</p>
+            <h3>Use <code>.toc</code> directives &amp; lazy init</h3>
+            <p>Add <code>[AllowLoadGameType]</code> / <code>[AllowLoadTextLocale]</code> and defer creating hundreds of UI frames until the user opens the window.</p>
+          </div>
+          <div class="rule-card">
+            <p class="rule-num">07 · POOLS &amp; LOOPS</p>
+            <h3>Guard pooled <code>CreateTexture</code> &amp; break on <code>nil</code></h3>
+            <p>Child regions on live pooled frames are never garbage-collected, and aura loops should stop at the first <code>nil</code> slot.</p>
+          </div>
+          <div class="rule-card">
+            <p class="rule-num">08 · REAL PROFILING</p>
+            <h3>Profile in a real dungeon with <code>!!AddonProfiler</code></h3>
+            <p>Measure actual <code>&gt;1 ms</code>, <code>&gt;5 ms</code>, and <code>&gt;10 ms</code> combat spikes—and never hook shared Blizzard widget metatables globally.</p>
+          </div>
+        </div>
+
+        <h2 id="measure-yourself">Want to Measure Your Own Real In-Game Before vs. After?</h2>
+
+        <p>You don't need to build a custom profiler addon. <strong><code>!!AddonProfiler</code></strong> already records compressed CBOR+Deflate per-encounter snapshots (total ms, peak ms, and exact <code>&gt;1 ms</code> / <code>&gt;5 ms</code> / <code>&gt;10 ms</code> / <code>&gt;50 ms</code> frame spike counters) directly into <code>WTF/Account/&lt;ID&gt;/SavedVariables/!!AddonProfiler.lua</code>:</p>
+
+        <ol>
+          <li>Back up your baseline <code>!!AddonProfiler.lua</code>.</li>
+          <li>Enable <code>!!AddonProfiler</code>, install your updated addon builds, and run the same dungeon (e.g., Deadmines or Stockades) followed by <code>/reload</code>.</li>
+          <li>Decode both SavedVariables files side-by-side (normalized per 60 seconds of combat) for an apples-to-apples in-game before/after comparison.</li>
+        </ol>
+
+        <p>Features win downloads, and features are fun to build—but in a single-threaded Lua 5.1 engine with an 8–16 ms frame budget, <strong>performance <em>is</em> a feature</strong>. The good news is that the low-hanging fruit is huge, and almost every fix leaves the code simpler, cleaner, and less buggy too.</p>
+
+        <div class="cross-link">
+          <div>
+            <h2>Explore my WoW addons</h2>
+            <p>DoesItDiePlus, the gamepad-first Pad Suite (PadBag, PadBank, PadMail), QuestWordHunter and ClassicConsoleGamepadUI — all shipping with these optimizations built in.</p>
+          </div>
+          <a class="btn btn-primary" href="wow.html">Browse WoW addons →</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="assets/favicon.svg" alt="" width="30" height="30">
+      <p><strong>Aryo · Ironship</strong>Local-first apps · BLE hardware · WoW addons — © <span id="year">2026</span></p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="apps.html">Apps</a>
+      <a href="wow.html">WoW Addons</a>
+      <a href="wow-addon-performance.html">Writing</a>
+      <a href="about.html">About</a>
+      <a href="https://github.com/Ironship" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://www.curseforge.com/members/aryo/projects" target="_blank" rel="noopener noreferrer">CurseForge ↗</a>
+      <a href="https://patronite.pl/aryo" target="_blank" rel="noopener noreferrer">Patronite ↗</a>
+      <a href="https://suppi.pl/aryo" target="_blank" rel="noopener noreferrer">Suppi ↗</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
