@@ -126,7 +126,14 @@
 
         <h2 id="baseline">The Real In-Game Baseline (and Before vs. After Projection)</h2>
 
-        <p>Before touching a single line of code, I decoded 12 real boss encounter snapshots saved in my WoW Forever <code>!!AddonProfiler.lua</code> (<code>C_EncodingUtil</code> Deflate + CBOR format), covering <strong>504.1 seconds of active boss combat</strong> across Deadmines and Stockades:</p>
+        <p>Before touching a single line of code, I decoded 12 real boss encounter snapshots saved in my WoW Forever <code>!!AddonProfiler.lua</code> (<code>C_EncodingUtil</code> Deflate + CBOR format), covering <strong>504.1 seconds of active boss combat</strong> across Deadmines and Stockades. Please don't laugh at such a tiny number of boss encounters—I spend way more time tinkering with code than actually playing the game.</p>
+
+        <figure class="article-figure article-meme">
+          <img src="assets/shots/perf/tinkering-vs-playing-meme.webp" width="605" height="455" loading="lazy" alt="Pool meme: 'Me' joyfully lifting 'Tinkering with addons, mods and code in game' while 'Playing game like normal human' struggles in the water.">
+          <figcaption>My actual gameplay-to-coding ratio.</figcaption>
+        </figure>
+
+        <p>Here is what those 12 encounters showed:</p>
 
         <ul>
           <li><strong>Total addon combat CPU (excluding the profiler):</strong> <strong>14,192 ms</strong> (~28.2 ms/sec continuously during 5-man boss fights—before even stepping into a 40-man raid).</li>
@@ -308,7 +315,7 @@
           <li><strong>Small, verifiable PRs and atomic commits win every time.</strong> <code>@BreakBB</code> asked us to split <code>Questie#8863</code> into 4 small PRs—and merged the core texture leak in <code>#8882</code> right away once isolated. <code>@Nevcairiel</code> asked for 5 atomic commits on <code>Bartender4#326</code>. <code>@rusty-key</code> split <code>spoken-wow#1795</code> so the proven boss-kill and Leatrix fixes landed immediately while unmeasured items moved to Draft <code>#1805</code>. <code>@markgravity</code> tested <code>ImprovedForever#68</code> live on a controller, caught a subtle tooltip-reputation cache edge case in <code>Upgrades.lua</code>, asked to split it into <code>#69</code>, and merged <strong>both</strong>.</li>
           <li><strong>Never trust a single unverified WoW API name.</strong> On <code>Krowi_AchievementFilter#567</code>, one casing slip (<code>GetFrameRate()</code> instead of WoW's <code>GetFramerate()</code> with a lowercase <code>r</code>) rightfully got the PR closed. That triggered a full <strong>zero-trust API verification</strong> of every remaining PR against Blizzard's official <code>Gethe/wow-ui-source</code> (<code>live</code>, <code>classic_era</code>, and <code>forever</code>), confirming <strong>zero</strong> non-existent APIs across every other PR.</li>
           <li><strong>Mocked benchmarks ≠ in-game proof.</strong> Maintainers on <code>AutoBar</code>, <code>Spoken</code>, and <code>MacroToolkit</code> rightly emphasized that mocked wall-clock benchmarks can mislead; real in-game <code>!!AddonProfiler</code> numbers and live playtesting (such as the 2-hour WoW Forever pass before marking <code>Questie#8871–#8874</code> ready) are what earn merge confidence.</li>
-          <li><strong>Respect repository boundaries strictly.</strong> Where <code>parnic/ice-hud</code> requires human in-game testing before opening a PR, we kept the branch local. Where <code>goldwrightapp/goldwright-addon</code> and <code>Videatur/AckisRecipeList</code> prohibit unsolicited PRs under <code>All Rights Reserved</code>, we filed respectful <strong>GitHub Issues</strong> (<code>#128–#131</code>, <code>#2</code>). Where <code>keyboardturner/Lorekeeper</code> prohibits AI assistance in <code>AGENTS.md</code>, we left the repo untouched.</li>
+          <li><strong>Respect repository boundaries strictly.</strong> Where <code>parnic/ice-hud</code> requires human in-game testing before opening a PR, I kept the branch local. Where <code>goldwrightapp/goldwright-addon</code> and <code>Videatur/AckisRecipeList</code> prohibit unsolicited PRs under <code>All Rights Reserved</code>, I filed respectful <strong>GitHub Issues</strong> (<code>#128–#131</code>, <code>#2</code>). Where <code>keyboardturner/Lorekeeper</code> prohibits AI assistance in <code>AGENTS.md</code>, I left the repo untouched. Even though I review, refine, and test code by hand, using AI has become a normal part of both my hobby workflow and my professional work—it helps organize thoughts, structure PR descriptions, and cross-check potential issues. Even when I am confident in the fixes I have found, tested, and evaluated, I have no wish to push AI-assisted pull requests onto maintainers who aren't comfortable with them.</li>
         </ul>
 
         <h2 id="golden-rules">8 Golden Rules for WoW Addon Performance</h2>

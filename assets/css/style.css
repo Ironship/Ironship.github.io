@@ -2373,6 +2373,17 @@ dialog.lightbox-dialog::backdrop {
   line-height: 1.5;
 }
 
+.article-meme {
+  max-width: 560px;
+}
+
+.article-meme img {
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
 .status-tag {
   display: inline-flex;
   align-items: center;
