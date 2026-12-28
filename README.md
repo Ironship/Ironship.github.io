@@ -1,6 +1,6 @@
 # Ironship.github.io — Aryo's portfolio
 
-Hand-written, dependency-free pixel-art portfolio for [Aryo / Ironship](https://github.com/Ironship).
+Hand-written, dependency-free dark studio portfolio for [Aryo / Ironship](https://github.com/Ironship).
 
 Live at **https://ironship.github.io/** (GitHub Pages, served from `main`).
 
@@ -8,18 +8,17 @@ Live at **https://ironship.github.io/** (GitHub Pages, served from `main`).
 
 | File | Contents |
 |---|---|
-| `index.html` | Hero with an animated pixel-art SVG scene, Word Hunter & InSync Rower features, WoW preview, toolbox, contact |
-| `apps.html` | Word Hunter (screenshots), InSync Rower (EN phone mocks), Telegram OSINT exporter |
-| `wow.html` | DoesItDiePlus, the Pad Suite (PadBag / PadBank / PadMail mocks), QuestWordHunter, ClassicConsoleGamepadUI, small addons |
-| `about.html` | Bio, player card, stats, toolbox, credits |
+| `index.html` | Hero with Word Hunter native KDE Glass showcase, pillar cards, featured software (Word Hunter & InSync Rower), WoW preview, toolbox and contact |
+| `apps.html` | Word Hunter (1.3.x pure Rust/egui + KDE Glass screenshots), InSync Rower (BLE/CAN reverse engineering + Wear OS + offline range map), TelegramOSINTPolo |
+| `wow.html` | Filterable showcase: DoesItDiePlus, the Pad Suite (PadBag/BagPad, PadBank/BankPad, PadMail/MailPad), QuestWordHunter, ClassicConsoleGamepadUI and small QoL addons — with verified CurseForge and GitHub links |
+| `about.html` | Bio, developer card with pixel workshop scene, live GitHub repo stats, toolbox and transparency notes |
 
-## Design
+## Design & Technical Notes
 
-- Pure HTML/CSS/JS — no frameworks, no build step, no trackers.
-- Self-hosted fonts (Pixelify Sans, Silkscreen, Inter, IBM Plex Mono) in `assets/fonts/`.
-- Hard-shadow “pixel window” cards, stepped borders, `image-rendering: pixelated` imagery.
-- Screenshots are WebP in `assets/shots/`; UI mocks are clearly labelled as such.
-- Respects `prefers-reduced-motion` and keyboard focus visibility.
+- Pure HTML, CSS and progressive JavaScript — no frameworks, no build step, no trackers.
+- Self-hosted fonts (`Inter`, `IBM Plex Mono`, `Pixelify Sans`) in `assets/fonts/`.
+- Native `<dialog closedby="any">` screenshot lightbox (with Safari light-dismiss fallback), CSS scroll-driven progress bar, accessible category filtering, and cached live GitHub star/release hydration.
+- Respects `prefers-reduced-motion` and keyboard focus visibility (`:focus-visible`).
 
 ## Run locally
 
@@ -32,5 +31,5 @@ python -m http.server 8000
 
 ## Notes
 
-- **BFF – Best Friends in Forever is not showcased here** — that addon is an upstream project I only fork; it is not my work.
-- Private repositories are not linked from this site.
+- **BFF – Best Friends in Forever** and **Gather Labels** are upstream projects only forked here and are not showcased as original work.
+- Private repositories are never linked from this site.
